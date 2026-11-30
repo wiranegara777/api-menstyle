@@ -2,7 +2,7 @@ class CustomError < StandardError
     attr_reader :status, :error, :message
 
     def initialize(
-        status: 422, 
+        status: :unprocessable_entity, 
         error: 'Unprocessable Entity', 
         message: { "error" => ["Something Went Wrong"] }
     )

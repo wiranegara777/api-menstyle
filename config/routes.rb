@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  post 'customer_token' => 'customer_token#create'
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -15,6 +16,10 @@ Rails.application.routes.draw do
         resources :categories, only: [:index]
         resources :colours, only: [:index]
       end
+
+      post 'customers' => 'customers#create'
+      get 'customers' => 'customers#show'
+      post 'customer_token' => 'customer_token#create'
 
       resources :products, only: [:index, :show]
     end

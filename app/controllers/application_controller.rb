@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::API
+  include Knock::Authenticable
+
   rescue_from CustomError, with: :handle_custom_error
 
   private
@@ -8,6 +10,6 @@ class ApplicationController < ActionController::API
         error: exception.error,
         message: exception.message,
         status: exception.status
-    }
+    }, status: exception.status
   end
 end
