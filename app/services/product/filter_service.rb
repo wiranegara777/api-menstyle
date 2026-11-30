@@ -16,6 +16,7 @@ class Product
             products = apply_price_filter(products)
             products = apply_search(products)
             products = apply_sorting(products)
+            products = apply_id_filter(products)
 
 
             products = products.page(page).per(per_page)
@@ -36,6 +37,12 @@ class Product
         end
 
         private
+
+        def apply_id_filter(products)
+          return products unless @params[:ids].present?
+
+          products.where(id: @params[:ids])
+        end
 
         def apply_brand_filter(products)
             return products unless @params[:brand_ids].present?

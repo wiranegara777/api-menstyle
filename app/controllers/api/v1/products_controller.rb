@@ -38,6 +38,7 @@ module Api
                     colour_ids: [],
                     category_ids: [],
                     sizes: [],
+                    ids: []
                 )
             end
         end
