@@ -4,17 +4,19 @@ module Api
             before_action :authenticate_customer
 
             def index
-              cart_items = current_customer.cart_items.includes(:product)
+              cart_items = current_customer.cart_items.includes(product: :brand)
 
-              render json: cart_items, each_serializer: CartItemSerializer
+              render json: cart_items, 
+                     each_serializer: CartItemSerializer, 
+                     include: [ "product", "product.brand" ]
             end
 
             def create
               cart_item = CartItem.new(
                 product_id: create_params[:product_id],
-                customer_id: current_user.id
+                customer_id: current_customer.id
               )
-              
+
               raise CustomError.new(
                     status: :unprocessable_entity,
                     error: "Unprocessable Entity",
@@ -47,10 +49,10 @@ module Api
                     status: :not_found,
                     error: "Not Found",
                     message: { cart_item_id: [ "cart item with id #{params[:id]} not found" ] }
-                ) if product.nil?
+                ) if cart_item.nil?
 
                 cart_item.destroy
-                head json: { message: "Cart Item Removed" }, status: :ok
+                render json: { message: "Cart Item Removed" }, status: :ok
             end
 
             private

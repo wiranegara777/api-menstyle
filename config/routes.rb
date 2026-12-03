@@ -12,16 +12,19 @@ Rails.application.routes.draw do
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
       namespace :products do
-        resources :brands, only: [:index]
-        resources :categories, only: [:index]
-        resources :colours, only: [:index]
+        resources :brands, only: [ :index ]
+        resources :categories, only: [ :index ]
+        resources :colours, only: [ :index ]
       end
 
-      post 'customers' => 'customers#create'
-      get 'customers' => 'customers#show'
-      post 'customer_token' => 'customer_token#create'
 
-      resources :products, only: [:index, :show]
+      post 'customers', to: 'customers#create'
+      get 'customers', to: 'customers#show'
+      post 'customers/login', to: 'customers#login'
+      post 'customer_token', to: 'customer_token#create'
+
+      resources :cart_items, only: [ :index, :create, :update, :destroy ]
+      resources :products, only: [ :index, :show ]
     end
   end
 end
