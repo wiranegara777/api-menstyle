@@ -25,7 +25,10 @@ module Api
 
               cart_item.save!
 
-              render json: cart_item, serializer: CartItemSerializer, status: :created
+              render json: cart_item,
+                     serializer: CartItemSerializer,
+                     include: [ "product", "product.brand" ],
+                     status: :created
             end
 
             # when customer click add/decrease quantity
@@ -33,26 +36,21 @@ module Api
               cart_item = current_customer.cart_items.find_by(id: update_params[:id])
               cart_item.quantity = update_params[:quantity]
 
-              if cart_item.quantity <= 0
-                cart_item.destroy
-                head json: { message: "Cart Item Removed" }, status: :ok
-              else
-                cart_item.save!
-                render json: cart_item, serializer: CartItemSerializer
-              end
+              cart_item.save!
+              render json: cart_item, serializer: CartItemSerializer
             end
 
             def destroy
-                cart_item = current_customer.cart_items.find_by(id: params[:id])
+              cart_item = current_customer.cart_items.find_by(id: params[:id])
 
-                raise CustomError.new(
-                    status: :not_found,
-                    error: "Not Found",
-                    message: { cart_item_id: [ "cart item with id #{params[:id]} not found" ] }
-                ) if cart_item.nil?
+              raise CustomError.new(
+                  status: :not_found,
+                  error: "Not Found",
+                  message: { cart_item_id: [ "cart item with id #{params[:id]} not found" ] }
+              ) if cart_item.nil?
 
-                cart_item.destroy
-                render json: { message: "Cart Item Removed" }, status: :ok
+              cart_item.destroy
+              render json: { message: "Cart Item Removed" }, status: :ok
             end
 
             private
