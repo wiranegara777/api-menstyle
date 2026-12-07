@@ -1,0 +1,67 @@
+module Api
+  module V1
+    module Customers
+        class OrdersController < ApplicationController
+            before_action :authenticate_customer
+
+            def index
+                orders = Customer::Order.where(customer_id: current_customer.id)
+
+                render json: orders,
+                       each_serializer: Customer::OrderSerializer
+            end
+
+            def create
+               orderValidator = Customer::OrderCreateValidator.new(create_params)
+
+                raise CustomError.new(
+                      status: :unprocessable_entity,
+                      error: "Unprocessable Entity",
+                      message: customerValidator.errors
+                ) unless orderValidator.valid?
+
+                order = Customer::Order.new(create_params)
+
+                ActiveRecord::Base.transaction do
+                  # 1. Update Product Stock quantity
+                  order.items.each do |item|
+                    product = Product.find_by(id: item.product_id)
+                    product.stock-=item.quantity
+                    product.save!
+                  end
+                  # 2. Save the Order into database
+                  order.save!
+                end
+
+                render json: order,
+                       serializer: Customer::OrderSerializer,
+                       status: :created
+            end
+
+            def create_params
+              params.permit(
+                :shipment_street_address,
+                :shipment_city,
+                :shipment_postal_code,
+                :shipment_note,
+                :total,
+                :shipment_discount,
+                :item_sub_total,
+                :shipment_method,
+                :shipment_method_fee,
+                :payment_method,
+                :payment_method_fee,
+                :payment_method_response,
+                items_attributes: [
+                  :product_id,
+                  :quantity,
+                  :price,
+                  :sub_total
+                ]
+              ).merge(customer_id: current_customer.id)
+            end
+
+        end
+    end
+  end
+end

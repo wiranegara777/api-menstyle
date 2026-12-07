@@ -17,6 +17,9 @@ Rails.application.routes.draw do
         resources :colours, only: [ :index ]
       end
 
+      namespace :customers do
+        resources :addreses, only: [ :index ]
+      end
 
       post 'customers', to: 'customers#create'
       get 'customers', to: 'customers#show'
