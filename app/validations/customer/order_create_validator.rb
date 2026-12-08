@@ -1,4 +1,4 @@
-module Customer
+class Customer
   class OrderCreateValidator
     include ActiveModel::Validations
 
@@ -69,11 +69,11 @@ module Customer
     def item_sub_total_valid
       sub_total = 0
       items_attributes.each do |item| 
-        cal_sub_total = item.quantity * item.price
+        cal_sub_total = item[:quantity] * item[:price]
         sub_total += cal_sub_total
         
         # validate individual order_item.sub_total amount
-        errors.add(:order_item_sub_total, "order item with sku #{item.product.sku} sub_total amount is not valid") unless cal_sub_total == item.sub_total
+        errors.add(:order_item_sub_total, "order item with product id #{item[:product_id]} sub_total amount is not valid") unless cal_sub_total == item[:sub_total]
       end
 
       # validate order.item_sub_total amount
@@ -82,8 +82,8 @@ module Customer
 
     def product_stock_valid
       items_attributes.each do |item|
-        product = Product.find_by(id: item.product_id)
-        is_stock_valid = product.stock >= item.quantity
+        product = Product.find_by(id: item[:product_id])
+        is_stock_valid = product.stock >= item[:quantity]
 
         errors.add(:product_stock, "The remaining product stock of #{product.sku} - #{product.name} is not enough for this order") unless is_stock_valid
       end

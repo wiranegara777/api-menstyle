@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_071818) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_062956) do
   create_table "authors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.string "bio"
@@ -47,6 +47,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_071818) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["customer_id"], name: "index_customer_addresses_on_customer_id"
+  end
+
+  create_table "customer_order_items", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "customer_order_id", null: false
+    t.bigint "product_id", null: false
+    t.integer "quantity", default: 1, null: false
+    t.decimal "price", precision: 12, scale: 2, null: false
+    t.decimal "sub_total", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_order_id"], name: "index_customer_order_items_on_customer_order_id"
+    t.index ["product_id"], name: "index_customer_order_items_on_product_id"
+  end
+
+  create_table "customer_orders", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "customer_id", null: false
+    t.text "shipment_street_address", null: false
+    t.string "shipment_city", null: false
+    t.string "shipment_postal_code", null: false
+    t.text "shipment_note", null: false
+    t.decimal "total", precision: 12, scale: 2, null: false
+    t.decimal "item_sub_total", precision: 12, scale: 2, null: false
+    t.decimal "shipment_discount", precision: 12, scale: 2, default: "0.0"
+    t.decimal "shipment_method_fee", precision: 12, scale: 2, null: false
+    t.decimal "payment_method_fee", precision: 12, scale: 2, default: "0.0"
+    t.string "shipment_method", null: false
+    t.string "payment_method", null: false
+    t.json "payment_method_response"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id"], name: "index_customer_orders_on_customer_id"
   end
 
   create_table "customers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -114,6 +145,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_071818) do
   add_foreign_key "cart_items", "customers"
   add_foreign_key "cart_items", "products"
   add_foreign_key "customer_addresses", "customers"
+  add_foreign_key "customer_order_items", "customer_orders"
+  add_foreign_key "customer_order_items", "products"
+  add_foreign_key "customer_orders", "customers"
   add_foreign_key "product_images", "products"
   add_foreign_key "products", "product_brands"
   add_foreign_key "products", "product_categories"

@@ -14,22 +14,32 @@ module Api
             def create
                orderValidator = Customer::OrderCreateValidator.new(create_params)
 
+               puts(create_params)
+
                 raise CustomError.new(
                       status: :unprocessable_entity,
                       error: "Unprocessable Entity",
-                      message: customerValidator.errors
+                      message: orderValidator.errors
                 ) unless orderValidator.valid?
 
                 order = Customer::Order.new(create_params)
 
                 ActiveRecord::Base.transaction do
-                  # 1. Update Product Stock quantity
                   order.items.each do |item|
+                    # 1. Update Product Stock quantity
                     product = Product.find_by(id: item.product_id)
                     product.stock-=item.quantity
                     product.save!
+                    
+                    # 2. Delete Cart Item
+                    cartItem = CartItem.find_by(
+                      product_id: item.product_id, 
+                      customer_id: order.customer_id
+                    )
+                    cartItem.destroy
                   end
-                  # 2. Save the Order into database
+                  
+                  # 3. Save the Order into database
                   order.save!
                 end
 
@@ -58,7 +68,7 @@ module Api
                   :price,
                   :sub_total
                 ]
-              ).merge(customer_id: current_customer.id)
+              ).merge(customer_id: current_customer.id).to_h
             end
 
         end

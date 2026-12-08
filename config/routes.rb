@@ -18,7 +18,7 @@ Rails.application.routes.draw do
       end
 
       namespace :customers do
-        resources :addreses, only: [ :index ]
+        resources :orders, only: [ :create ]
       end
 
       post 'customers', to: 'customers#create'
