@@ -18,7 +18,7 @@
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
     # Allow Next.js development and production origins
-    origins 'http://localhost:3001', 'https://your-nextjs-domain.com'
+    origins 'http://localhost:3001', 'https://frontend-menstyle.vercel.app/'
 
     resource '*',
       headers: :any,
