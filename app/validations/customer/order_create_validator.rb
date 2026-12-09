@@ -20,7 +20,6 @@ class Customer
               :shipment_street_address,
               :shipment_city,
               :shipment_postal_code,
-              :shipment_note,
               :total,
               :shipment_discount,
               :item_sub_total,

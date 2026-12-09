@@ -5,10 +5,23 @@ module Api
             before_action :authenticate_customer
 
             def index
-                orders = Customer::Order.where(customer_id: current_customer.id)
+              orders = Customer::Order.where(customer_id: current_customer.id)
 
-                render json: orders,
-                       each_serializer: Customer::OrderSerializer
+              render json: orders,
+                     each_serializer: Customer::OrderSerializer
+            end
+
+            def show
+              order = Customer::Order.find_by(id: params[:id])
+
+              raise CustomError.new(
+                    status: :not_found,
+                    error: "Not Found",
+                    message: { product_id: [ "Order with id #{params[:id]} not found" ] }
+                ) if order.nil?
+
+              render json: order,
+                     serializer: Customer::OrderSerializer
             end
 
             def create
